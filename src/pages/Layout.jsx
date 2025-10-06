@@ -288,13 +288,9 @@ export default function Layout({ children, currentPageName }) {
           isOpen={showNewGridModal}
           onClose={() => setShowNewGridModal(false)}
           onSuccess={() => {
-            
             setShowNewGridModal(false);
-            
-          
+            window.localStorage.removeItem("gridFormData")
             window.location.reload(); // Reload to see the new grid
-          
-          
           }}
           disasterAreas={disasterAreas}
         />

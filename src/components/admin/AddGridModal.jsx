@@ -160,17 +160,23 @@ export default function AddGridModal({ isOpen, onClose, onSuccess, disasterAreas
         area.name === '光復鄉重災區' || 
         area.name.includes('光復鄉')
       );
-      
-      // Reset form data and errors when modal opens
-      setFormData({
-        code: '',
-        grid_type: 'manpower',
-        disaster_area_id: defaultArea ? defaultArea.id : '',
-        volunteer_needed: '0',
-        meeting_point: '',
-        risks_notes: '',
-        contact_info: '',
-      });
+      const lastFormData = window.localStorage.getItem("gridFormData")
+      if(!lastFormData){
+        // Reset form data and errors when modal opens
+        setFormData({
+          code: '',
+          grid_type: 'manpower',
+          disaster_area_id: defaultArea ? defaultArea.id : '',
+          volunteer_needed: '0',
+          meeting_point: '',
+          risks_notes: '',
+          contact_info: '',
+        });
+      }else{
+        // Reload FormData which is submitting unsuccessfully.
+        setFormData(JSON.parse(lastFormData))
+      }
+
       
       // 如果找到預設災區，也設定地圖中心點
       if (defaultArea) {
@@ -255,7 +261,7 @@ export default function AddGridModal({ isOpen, onClose, onSuccess, disasterAreas
       setError('請先同意並理解相關條款。');
       return;
     }
-    
+
     // Check for duplicate grid code
     try {
       const existingGrids = await Grid.list();
@@ -299,7 +305,8 @@ export default function AddGridModal({ isOpen, onClose, onSuccess, disasterAreas
         payload.grid_manager_id = currentUser.id;
       }
       // 注意：不設置 grid_manager_id 時，該欄位將為空
-      
+      formData.contact_info = ""
+      window.localStorage.setItem("gridFormData", JSON.stringify(formData))
       await Grid.create({ ...payload, __turnstile_token: turnstileToken });
       onSuccess();
     } catch (err) {
