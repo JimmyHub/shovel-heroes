@@ -154,14 +154,13 @@ export default function AddGridModal({ isOpen, onClose, onSuccess, disasterAreas
       // 當 modal 打開時，確保地圖已收起
       localStorage.setItem('collapseMapForModal', 'true');
       window.dispatchEvent(new Event('collapseMap'));
-      
-      // 找到光復鄉重災區並設為預設值
-      const defaultArea = disasterAreas.find(area => 
-        area.name === '光復鄉重災區' || 
-        area.name.includes('光復鄉')
-      );
       const lastFormData = window.localStorage.getItem("gridFormData")
       if(!lastFormData){
+        // 找到光復鄉重災區並設為預設值
+        const defaultArea = disasterAreas.find(area => 
+          area.name === '光復鄉重災區' || 
+          area.name.includes('光復鄉')
+        );
         // Reset form data and errors when modal opens
         setFormData({
           code: '',
@@ -172,21 +171,18 @@ export default function AddGridModal({ isOpen, onClose, onSuccess, disasterAreas
           risks_notes: '',
           contact_info: '',
         });
+        // 如果找到預設災區，也設定地圖中心點
+        if (defaultArea) {
+          const newPos = { lat: defaultArea.center_lat, lng: defaultArea.center_lng };
+          setMapCenter([newPos.lat, newPos.lng]);
+          setPosition(newPos);
+        } else {
+          setPosition(null);
+        }
       }else{
         // Reload FormData which is submitting unsuccessfully.
         setFormData(JSON.parse(lastFormData))
       }
-
-      
-      // 如果找到預設災區，也設定地圖中心點
-      if (defaultArea) {
-        const newPos = { lat: defaultArea.center_lat, lng: defaultArea.center_lng };
-        setMapCenter([newPos.lat, newPos.lng]);
-        setPosition(newPos);
-      } else {
-        setPosition(null);
-      }
-      
       setError('');
       setAddressQuery('');
     }
