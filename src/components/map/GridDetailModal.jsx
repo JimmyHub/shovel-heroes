@@ -72,6 +72,7 @@ export default function GridDetailModal({ grid, onClose, onUpdate, defaultTab = 
         if (currentUser) {
           setUser(currentUser);
           const displayName = currentUser.name || currentUser.full_name || currentUser.email || '使用者';
+
           setVolunteerForm(prev => ({
             ...prev,
             volunteer_name: displayName,
@@ -155,13 +156,14 @@ export default function GridDetailModal({ grid, onClose, onUpdate, defaultTab = 
 
     setSubmitting(true);
     try {
+      window.localStorage.setItem("volunteerFormData", JSON.stringify(volunteerForm))
       await VolunteerRegistration.create({
         ...volunteerForm,
         grid_id: grid.id,
         skills: volunteerForm.skills.split(',').map(s => s.trim()).filter(Boolean),
         equipment: volunteerForm.equipment.split(',').map(s => s.trim()).filter(Boolean),
       });
-
+      
       setVolunteerForm({
         ...volunteerForm,
         // Preserve name/email if pre-filled by user, clear others
@@ -171,9 +173,9 @@ export default function GridDetailModal({ grid, onClose, onUpdate, defaultTab = 
         equipment: "",
         notes: ""
       });
-
       onUpdate();
       setActiveTab("info");
+      window.localStorage.removeItem("volunteerFormData")
     } catch (error) {
       console.error('Failed to register volunteer:', error);
       alert('報名失敗，請稍後再試。');
@@ -200,7 +202,6 @@ export default function GridDetailModal({ grid, onClose, onUpdate, defaultTab = 
       // Find the selected supply to get its unit
       const selectedSupply = grid.supplies_needed.find(s => s.name === supplyForm.supply_name);
       const unit = selectedSupply ? selectedSupply.unit : "";
-
       // 1. Create the donation record
       await SupplyDonation.create({
         ...supplyForm,
@@ -221,6 +222,7 @@ export default function GridDetailModal({ grid, onClose, onUpdate, defaultTab = 
         return supply;
       });
 
+      window.localStorage.setItem("supplyFormData", JSON.stringify(supplyForm))
       await Grid.update(grid.id, { supplies_needed: updatedSupplies });
 
       setSupplyForm({
@@ -232,9 +234,9 @@ export default function GridDetailModal({ grid, onClose, onUpdate, defaultTab = 
         delivery_time: "",
         notes: ""
       });
-
       onUpdate(); 
-      setActiveTab("info"); 
+      setActiveTab("info");
+      window.localStorage.removeItem("supplyFormData") 
     } catch (error) {
       console.error('Failed to register supply:', error);
       alert('捐贈失敗，請稍後再試。');
@@ -253,6 +255,7 @@ export default function GridDetailModal({ grid, onClose, onUpdate, defaultTab = 
 
     setSubmitting(true);
     try {
+      window.localStorage.setItem("discussionFormData", JSON.stringify(discussionForm))
       await GridDiscussion.create({
         ...discussionForm,
         grid_id: grid.id,
@@ -272,6 +275,7 @@ export default function GridDetailModal({ grid, onClose, onUpdate, defaultTab = 
         created_date: d.created_date || d.created_at || d.createdAt || d.created_at_date || null
       })) : [];
       setDiscussions(mapped);
+      window.localStorage.removeItem("discussionFormData")
     } catch (error) {
       console.error('Failed to post discussion:', error);
       alert('發送訊息失敗，請稍後再試。');
