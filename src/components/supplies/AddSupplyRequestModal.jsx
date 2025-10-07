@@ -81,7 +81,7 @@ export default function AddSupplyRequestModal({ isOpen, onClose, onSuccess, grid
           });
         }
       }
-
+      window.localStorage.setItem("suppliesData", JSON.stringify(updatedSupplies))
       await Grid.update(selectedGridId, { supplies_needed: updatedSupplies });
       onSuccess();
     } catch (err) {

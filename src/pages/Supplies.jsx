@@ -514,6 +514,7 @@ export default function SuppliesPage() {
           onClose={() => setShowAddRequestModal(false)}
           onSuccess={() => {
             setShowAddRequestModal(false);
+            window.localStorage.removeItem("suppliesData")
             reloadData();
           }}
           grids={grids}
