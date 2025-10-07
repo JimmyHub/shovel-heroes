@@ -852,6 +852,7 @@ export default function AdminPage() {
           onClose={() => setShowNewAreaModal(false)}
           onSuccess={() => {
             setShowNewAreaModal(false);
+            window.localStorage.removeItem("areaFormData")
             loadCoreData();
           }}
         />

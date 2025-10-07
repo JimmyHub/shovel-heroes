@@ -128,6 +128,7 @@ export default function AddAreaModal({ isOpen, onClose, onSuccess }) {
       // does not require authentication or that the backend endpoint is public.
       // No changes are needed in this frontend component for this specific requirement,
       // as it does not impose a login restriction on its own.
+      window.localStorage.setItem("areaFormData", JSON.stringify(formData))
       await DisasterArea.create({
         ...formData,
         center_lat: position.lat,
